@@ -58,7 +58,7 @@ function handleCommand(cmd, data) {
     lfy_setState({ questionsHidden: !window.__learnifyState.questionsHidden });
   }
   if (cmd === "retry" && _activeVideoId) {
-    chrome.storage.local.remove("session_" + _activeVideoId, () => {
+    lfy_bgMessage({ type: "CLEAR_SESSION", videoId: _activeVideoId }).then(() => {
       _running       = false;
       _activeVideoId = null;
       lfy_setState({
@@ -129,7 +129,7 @@ async function learnifyInit(videoId) {
 
   // ── Load settings ────────────────────────────────────────
   const settings = await lfy_storageSync([
-    "apiKey", "provider", "model",
+    "provider", "model",
     "difficulty", "knowledgeLevel", "language",
     "questionTypes", "enabled", "manualMode",
   ]);
@@ -143,7 +143,6 @@ async function learnifyInit(videoId) {
 
   const provider = settings.provider || AI_CONFIG.provider;
   AI_CONFIG.provider = provider;
-  if (settings.apiKey)         AI_CONFIG.apiKeys[provider]  = settings.apiKey;
   if (settings.model)          AI_CONFIG.models[provider]   = settings.model;
   if (settings.difficulty)     AI_CONFIG.difficulty         = settings.difficulty;
   if (settings.knowledgeLevel) AI_CONFIG.knowledgeLevel     = settings.knowledgeLevel;
@@ -151,12 +150,15 @@ async function learnifyInit(videoId) {
   if (settings.questionTypes?.length) AI_CONFIG.questionTypes = settings.questionTypes;
   AI_CONFIG.manualMode = !!settings.manualMode;
 
-  if (!AI_CONFIG.apiKeys[provider] && !AI_CONFIG.manualMode) {
-    const msg = "No API key set \u2014 open popup \u2192 Settings";
-    console.warn("[Learnify]", msg);
-    lfy_setState({ running: false, lastError: msg });
-    _running = false;
-    return;
+  if (!AI_CONFIG.manualMode) {
+    const keyCheck = await lfy_bgMessage({ type: "CHECK_API_KEY", provider });
+    if (!keyCheck.exists) {
+      const msg = "No API key set \u2014 open popup \u2192 Settings";
+      console.warn("[Learnify]", msg);
+      lfy_setState({ running: false, lastError: msg });
+      _running = false;
+      return;
+    }
   }
 
   // ── Wait for <video> element ─────────────────────────────
@@ -395,7 +397,22 @@ async function processNextChunk(video, state) {
   let attempts = 0;
   while (true) {
     try {
-      const result = await callAI(chunk, state.runningSummary, idx, state.chunks.length);
+      const r = await lfy_bgMessage({
+        type:           "GENERATE_QUESTION",
+        chunk,
+        runningSummary: state.runningSummary,
+        chunkIndex:     idx,
+        totalChunks:    state.chunks.length,
+        provider:       AI_CONFIG.provider,
+        model:          AI_CONFIG.models[AI_CONFIG.provider],
+        difficulty:     AI_CONFIG.difficulty,
+        knowledgeLevel: AI_CONFIG.knowledgeLevel,
+        language:       AI_CONFIG.language,
+        questionTypes:  AI_CONFIG.questionTypes,
+        manualMode:     AI_CONFIG.manualMode,
+      });
+      if (!r.ok) throw new Error(r.error);
+      const result = r.result;
       if (!result?.question) throw new Error("AI returned no question object");
 
       state.runningSummary = result.runningSummary || result.summary || null;
@@ -406,6 +423,7 @@ async function processNextChunk(video, state) {
       const pauseAt  = Math.min(chunk.endTime - 1, Math.max(chunk.startTime + 1, rawPause));
 
       q.chunkSummary = result.summary || null;
+      console.log("[Learnify] Question generated for chunk", idx + 1, "PauseAt:", lfy_fmt(pauseAt), "Question:", q);
       state.questionQueue.push({ question: q, pauseAt, shown: false });
       state.processedChunks++;
       state.aiWorking = false;
@@ -501,10 +519,7 @@ function handleAnswer(signal, question, userAnswer, video, state) {
       date:       Date.now(),
     };
     state.sessionResults.push(entry);
-    chrome.storage.local.get("lfy_history", data => {
-      const h = [entry].concat(data.lfy_history || []).slice(0, 500);
-      chrome.storage.local.set({ lfy_history: h });
-    });
+    lfy_bgMessage({ type: "RECORD_ANSWER", entry });
   }
   state.overlayActive = false;
   video.play();

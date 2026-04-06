@@ -81,9 +81,11 @@ document.getElementById("btn-save").addEventListener("click", () => {
 
   if (!questionTypes.length) { showSaveMsg("Select at least one question type!", true); return; }
 
+  const provider = document.getElementById("sel-provider").value;
+  const apiKey   = document.getElementById("inp-apikey").value.trim();
+
   chrome.storage.sync.set({
-    provider:       document.getElementById("sel-provider")  .value,
-    apiKey:         document.getElementById("inp-apikey")    .value.trim(),
+    provider,
     model:          document.getElementById("inp-model")     .value.trim(),
     difficulty:     document.getElementById("sel-difficulty").value,
     knowledgeLevel: document.getElementById("sel-knowledge") .value,
@@ -91,6 +93,10 @@ document.getElementById("btn-save").addEventListener("click", () => {
     questionTypes,
     enabled: isEnabled,
   }, () => showSaveMsg("Saved \u2713"));
+
+  if (apiKey) {
+    chrome.runtime.sendMessage({ type: "STORE_API_KEY", provider, apiKey });
+  }
 });
 
 function showSaveMsg(msg, isError) {
