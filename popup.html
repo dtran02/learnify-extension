@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Learnify</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0c0c14;
+      --surface:  #13131f;
+      --border:   rgba(255,255,255,0.08);
+      --accent:   #f87171;
+      --accent-d: rgba(248,113,113,0.12);
+      --accent-b: rgba(248,113,113,0.25);
+      --green:    #6ee7b7;
+      --red:      #f87171;
+      --yellow:   #fbbf24;
+      --text:     #f0f0f5;
+      --muted:    rgba(240,240,245,0.45);
+      --font:     -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --mono:     'SF Mono', 'Fira Code', Consolas, monospace;
+      --radius:   10px;
+    }
+
+    body { width: 420px; min-height: 520px; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; }
+
+    /* ── Header ── */
+    .header { padding: 16px 18px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: var(--accent); }
+    .logo-icon { width: 28px; height: 28px; background: var(--accent-d); border: 1px solid var(--accent-b); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .logo-version { font-size: 10px; font-family: var(--mono); color: var(--muted); margin-left: 2px; }
+    .enabled-toggle { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+    .toggle-label { font-size: 12px; color: var(--muted); }
+    .toggle { width: 36px; height: 20px; background: rgba(255,255,255,0.1); border-radius: 99px; position: relative; cursor: pointer; transition: background 0.2s; border: none; flex-shrink: 0; }
+    .toggle::after { content: ""; width: 14px; height: 14px; background: white; border-radius: 50%; position: absolute; top: 3px; left: 3px; transition: transform 0.2s; }
+    .toggle.on { background: var(--accent); }
+    .toggle.on::after { transform: translateX(16px); }
+
+    /* ── Tabs ── */
+    .tabs { display: flex; border-bottom: 1px solid var(--border); }
+    .tab { flex: 1; padding: 9px 0; text-align: center; font-weight: 600; font-size: 11px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s; letter-spacing: 0.04em; text-transform: uppercase; background: none; border-left: none; border-right: none; border-top: none; }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab.tab-manual { color: var(--yellow); }
+    .tab.tab-manual.active { color: var(--yellow); border-bottom-color: var(--yellow); }
+    .tab.tab-debug { color: rgba(147,197,253,0.7); }
+    .tab.tab-debug.active { color: #93c5fd; border-bottom-color: #93c5fd; }
+
+    /* ── Panels ── */
+    .panel { display: none; padding: 16px 18px; overflow-y: auto; max-height: 580px; }
+    .panel.active { display: block; }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; }
+    input[type="text"], input[type="password"], select { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: var(--font); font-size: 13px; padding: 8px 11px; outline: none; transition: border-color 0.15s; }
+    input[type="password"] { font-family: var(--mono); letter-spacing: 0.05em; }
+    input:focus, select:focus { border-color: var(--accent); }
+    select option { background: #1a1a2e; }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .checkbox-group { display: flex; flex-direction: column; gap: 6px; }
+    .checkbox-item { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .checkbox-item input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+    .btn-primary { width: 100%; padding: 10px; background: var(--accent); color: #200000; font-family: var(--font); font-weight: 700; font-size: 13px; border: none; border-radius: var(--radius); cursor: pointer; margin-top: 4px; transition: opacity 0.15s; }
+    .btn-primary:hover { opacity: 0.88; }
+    .save-msg { text-align: center; margin-top: 8px; font-size: 12px; height: 16px; }
+    .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+    /* ── Manual mode row ── */
+    .manual-mode-row { display: flex; align-items: center; justify-content: space-between; background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.2); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 14px; }
+    .manual-mode-label { font-size: 12px; color: var(--yellow); font-weight: 600; }
+    .manual-mode-sub   { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ── Manual AI panel ── */
+    .manual-banner { background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.25); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 14px; }
+    .manual-banner-title { font-size: 12px; font-weight: 700; color: var(--yellow); margin-bottom: 3px; }
+    .manual-banner-sub   { font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .manual-status { font-size: 12px; color: var(--muted); margin-bottom: 10px; min-height: 18px; }
+    .manual-status.waiting { color: var(--yellow); }
+    .manual-status.ready   { color: var(--green);  }
+    .manual-status.error   { color: var(--red);    }
+    .manual-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+    .manual-label .copy-btn { font-size: 10px; font-weight: 600; color: var(--accent); background: var(--accent-d); border: 1px solid var(--accent-b); border-radius: 5px; padding: 2px 8px; cursor: pointer; text-transform: none; letter-spacing: 0; }
+    .manual-label .copy-btn:hover { opacity: 0.8; }
+    .manual-textarea { width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: var(--mono); font-size: 11px; padding: 10px; resize: vertical; line-height: 1.5; outline: none; transition: border-color 0.15s; }
+    .manual-textarea:focus { border-color: var(--accent); }
+    .manual-textarea.input-box  { min-height: 160px; color: rgba(240,240,245,0.6); }
+    .manual-textarea.output-box { min-height: 120px; }
+    .manual-textarea.output-box:not(:placeholder-shown) { border-color: rgba(251,191,36,0.4); }
+    .manual-sep { height: 1px; background: var(--border); margin: 14px 0; }
+    .btn-submit-output { width: 100%; padding: 9px; background: rgba(251,191,36,0.12); color: var(--yellow); border: 1px solid rgba(251,191,36,0.3); border-radius: var(--radius); font-family: var(--font); font-weight: 700; font-size: 12px; cursor: pointer; margin-top: 8px; transition: background 0.15s; }
+    .btn-submit-output:hover    { background: rgba(251,191,36,0.22); }
+    .btn-submit-output:disabled { opacity: 0.4; cursor: not-allowed; }
+    .parsed-preview { margin-top: 12px; background: rgba(110,231,183,0.06); border: 1px solid rgba(110,231,183,0.2); border-radius: 8px; padding: 10px 12px; font-size: 11px; line-height: 1.6; display: none; }
+    .parsed-preview.visible { display: block; }
+    .parsed-preview .pv-label { font-weight: 700; color: var(--green); margin-bottom: 4px; font-size: 11px; }
+    .parsed-preview .pv-q     { color: var(--text); font-size: 12px; margin-bottom: 6px; }
+    .parsed-preview .pv-opt   { color: var(--muted); font-size: 11px; padding: 1px 0; }
+    .parsed-preview .pv-opt.correct { color: var(--green); }
+    .parsed-preview .pv-ts    { margin-top: 6px; color: var(--muted); font-size: 10px; }
+    .parsed-error { margin-top: 10px; background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.25); border-radius: 8px; padding: 10px; font-size: 11px; color: var(--red); font-family: var(--mono); line-height: 1.5; display: none; word-break: break-all; }
+    .parsed-error.visible { display: block; }
+
+    /* ── History ── */
+    .row-between { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .row-between span { font-size: 12px; color: var(--muted); }
+    .btn-danger { font-size: 11px; color: var(--red); background: none; border: 1px solid rgba(248,113,113,0.3); border-radius: 6px; padding: 3px 9px; cursor: pointer; font-family: var(--font); }
+    .scroll-list { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; }
+    .scroll-list::-webkit-scrollbar { width: 4px; }
+    .scroll-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 99px; }
+    .history-item { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+    .history-item-header { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot.correct { background: var(--green); }
+    .dot.wrong   { background: var(--red);   }
+    .history-q   { font-size: 12px; font-weight: 500; color: var(--text); line-height: 1.4; flex: 1; }
+    .history-meta-row { display: flex; gap: 8px; font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .badge { font-family: var(--mono); font-size: 10px; background: rgba(255,255,255,0.06); padding: 1px 6px; border-radius: 4px; }
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .stat-card  { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; text-align: center; }
+    .stat-value { font-size: 22px; font-weight: 700; color: var(--accent); font-family: var(--mono); display: block; line-height: 1; margin-bottom: 4px; }
+    .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .empty-state { text-align: center; color: var(--muted); padding: 36px 0; font-size: 13px; }
+    .empty-state .emoji { font-size: 32px; margin-bottom: 10px; }
+
+    /* ── Debug panel ── */
+    .dbg-section { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin: 14px 0 6px; }
+    .dbg-section:first-child { margin-top: 0; }
+    .dbg-card { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .dbg-row  { display: flex; align-items: center; justify-content: space-between; padding: 7px 12px; border-bottom: 1px solid var(--border); }
+    .dbg-row:last-child { border-bottom: none; }
+    .dbg-lbl  { font-size: 11px; color: var(--muted); }
+    .dbg-val  { font-size: 11px; font-family: var(--mono); color: var(--text); text-align: right; max-width: 220px; word-break: break-all; }
+    .dbg-val.ok    { color: var(--green);  }
+    .dbg-val.error { color: var(--red);    }
+    .dbg-val.warn  { color: var(--yellow); }
+    .dbg-val.muted { color: var(--muted);  }
+    .dbg-error-box { margin-top: 10px; background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.25); border-radius: 8px; padding: 10px 12px; font-size: 11px; color: var(--red); font-family: var(--mono); line-height: 1.5; word-break: break-all; display: none; }
+    .dbg-error-box.visible { display: block; }
+    .dbg-not-youtube { text-align: center; color: var(--muted); padding: 30px 0; font-size: 12px; line-height: 1.7; display: none; }
+    .dbg-actions  { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+    .dbg-retry    { padding: 8px 18px; background: var(--accent-d); color: var(--accent); border: 1px solid var(--accent-b); border-radius: var(--radius); font-family: var(--font); font-weight: 700; font-size: 12px; cursor: pointer; transition: background 0.15s; }
+    .dbg-retry:hover { background: rgba(248,113,113,0.22); }
+    .dbg-refresh-note { font-size: 10px; color: var(--muted); }
+    .dbg-q-list { display: flex; flex-direction: column; gap: 0; }
+    .dbg-q-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; border-bottom: 1px solid var(--border); font-size: 11px; }
+    .dbg-q-item:last-child { border-bottom: none; }
+    .dbg-q-ts   { font-family: var(--mono); color: var(--text); }
+    .dbg-q-pill { font-size: 10px; font-family: var(--mono); padding: 1px 7px; border-radius: 99px; font-weight: 600; }
+    .dbg-q-pill.shown   { background: rgba(110,231,183,0.12); color: var(--green); border: 1px solid rgba(110,231,183,0.3); }
+    .dbg-q-pill.pending { background: rgba(251,191,36,0.10);  color: var(--yellow); border: 1px solid rgba(251,191,36,0.25); }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">&#x26A1;</div>
+      Learnify
+      <span class="logo-version">v2.0.0</span>
+    </div>
+    <label class="enabled-toggle">
+      <span class="toggle-label" id="enabled-label">ON</span>
+      <button class="toggle on" id="enabled-toggle" aria-label="Toggle Learnify"></button>
+    </label>
+  </div>
+
+  <!-- ── Tabs ── -->
+  <div class="tabs">
+    <button class="tab active"     data-tab="settings">Settings</button>
+    <button class="tab tab-manual" data-tab="manual">Manual AI</button>
+    <button class="tab"            data-tab="history">History</button>
+    <button class="tab tab-debug"  data-tab="debug">Debug</button>
+  </div>
+
+  <!-- ════ Settings ════ -->
+  <div class="panel active" id="panel-settings">
+
+    <div class="manual-mode-row">
+      <div>
+        <div class="manual-mode-label">&#x26A0; Manual AI Mode</div>
+        <div class="manual-mode-sub">Bypass API &mdash; paste prompts manually</div>
+      </div>
+      <button class="toggle" id="manual-toggle" aria-label="Toggle manual mode"></button>
+    </div>
+
+    <div class="form-group">
+      <label>AI Provider</label>
+      <select id="sel-provider">
+        <option value="openai">OpenAI (GPT-4o-mini)</option>
+        <option value="anthropic">Anthropic (Claude Haiku)</option>
+        <option value="google" selected>Google (Gemini 2.0 Flash)</option>
+        <option value="openrouter">OpenRouter</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>API Key</label>
+      <input type="password" id="inp-apikey" placeholder="Paste your key here&hellip;" autocomplete="off" />
+      <div class="hint">Stored in browser sync storage. Never sent to us.</div>
+    </div>
+    <div class="form-group">
+      <label>Model Override <span style="font-weight:400;text-transform:none">(optional)</span></label>
+      <input type="text" id="inp-model" placeholder="e.g. gemini-2.0-flash" />
+    </div>
+    <div class="divider"></div>
+    <div class="form-group">
+      <label>Difficulty</label>
+      <select id="sel-difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Knowledge Level</label>
+      <select id="sel-knowledge">
+        <option value="beginner">Beginner</option>
+        <option value="general" selected>General</option>
+        <option value="expert">Expert</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Response Language</label>
+      <input type="text" id="inp-language" value="English" />
+    </div>
+    <div class="form-group">
+      <label>Question Types</label>
+      <div class="checkbox-group">
+        <label class="checkbox-item"><input type="checkbox" value="multiple_choice" checked /> Multiple Choice</label>
+        <label class="checkbox-item"><input type="checkbox" value="true_false"      checked /> True / False</label>
+      </div>
+    </div>
+    <button class="btn-primary" id="btn-save">Save Settings</button>
+    <div class="save-msg" id="save-msg"></div>
+  </div>
+
+  <!-- ════ Manual AI ════ -->
+  <div class="panel" id="panel-manual">
+    <div class="manual-banner">
+      <div class="manual-banner-title">Manual AI Mode</div>
+      <div class="manual-banner-sub">
+        When the extension waits for an AI response the prompt appears below.
+        Copy it, paste it into any AI, then paste the response into the output box and click Submit.
+      </div>
+    </div>
+
+    <div class="manual-status" id="manual-status">Waiting for extension to request a question&hellip;</div>
+
+    <div class="manual-label">
+      AI Input (Prompt)
+      <span class="copy-btn" id="btn-copy-prompt">Copy</span>
+    </div>
+    <textarea class="manual-textarea input-box" id="manual-input" readonly
+      placeholder="The prompt will appear here once the video starts processing&hellip;"></textarea>
+
+    <div class="manual-sep"></div>
+
+    <div class="manual-label">AI Output (Paste response here)</div>
+    <textarea class="manual-textarea output-box" id="manual-output"
+      placeholder='Paste the JSON response here, e.g. {"summary":"...","question":{...}}'></textarea>
+
+    <button class="btn-submit-output" id="btn-submit-output" disabled>Submit Response &rsaquo;</button>
+
+    <div class="parsed-preview" id="parsed-preview">
+      <div class="pv-label">&#x2713; Parsed successfully</div>
+      <div class="pv-q" id="pv-q"></div>
+      <div id="pv-opts"></div>
+      <div class="pv-ts" id="pv-ts"></div>
+    </div>
+    <div class="parsed-error" id="parsed-error"></div>
+  </div>
+
+  <!-- ════ History ════ -->
+  <div class="panel" id="panel-history">
+    <div class="stats-row">
+      <div class="stat-card"><span class="stat-value" id="stat-total">0</span><span class="stat-label">Answered</span></div>
+      <div class="stat-card"><span class="stat-value" id="stat-correct">0</span><span class="stat-label">Correct</span></div>
+      <div class="stat-card"><span class="stat-value" id="stat-pct">&mdash;</span><span class="stat-label">Accuracy</span></div>
+    </div>
+    <div class="row-between">
+      <span id="history-count">0 questions</span>
+      <button class="btn-danger" id="btn-clear-history">Clear All</button>
+    </div>
+    <div class="scroll-list" id="history-list">
+      <div class="empty-state"><div class="emoji">&#x1F4DA;</div>Watch a YouTube video to start!</div>
+    </div>
+  </div>
+
+  <!-- ════ Debug ════ -->
+  <div class="panel" id="panel-debug">
+
+    <div class="dbg-not-youtube" id="dbg-not-youtube">
+      Not on a YouTube video page.<br>
+      Navigate to youtube.com/watch?v=&hellip; to see debug info.
+    </div>
+
+    <div id="dbg-content">
+      <div class="dbg-section">Video</div>
+      <div class="dbg-card">
+        <div class="dbg-row"><span class="dbg-lbl">YouTube Detected</span><span class="dbg-val" id="dbg-detected">&mdash;</span></div>
+        <div class="dbg-row"><span class="dbg-lbl">Video ID</span>        <span class="dbg-val" id="dbg-videoid">&mdash;</span></div>
+        <div class="dbg-row"><span class="dbg-lbl">Duration</span>        <span class="dbg-val" id="dbg-duration">&mdash;</span></div>
+      </div>
+
+      <div class="dbg-section">Transcript</div>
+      <div class="dbg-card">
+        <div class="dbg-row"><span class="dbg-lbl">Status</span>          <span class="dbg-val" id="dbg-tx-status">&mdash;</span></div>
+        <div class="dbg-row"><span class="dbg-lbl">Strategy Used</span>   <span class="dbg-val" id="dbg-tx-api">&mdash;</span></div>
+        <div class="dbg-row"><span class="dbg-lbl">Segments</span>        <span class="dbg-val" id="dbg-tx-count">&mdash;</span></div>
+        <div class="dbg-row"><span class="dbg-lbl">Chunks</span>          <span class="dbg-val" id="dbg-chunks">&mdash;</span></div>
+      </div>
+
+      <div class="dbg-section">AI Processing</div>
+      <div class="dbg-card">
+        <div class="dbg-row"><span class="dbg-lbl">Status</span>          <span class="dbg-val" id="dbg-ai-status">&mdash;</span></div>
+        <div class="dbg-row"><span class="dbg-lbl">Questions Ready</span> <span class="dbg-val" id="dbg-q-ready">&mdash;</span></div>
+        <div class="dbg-row"><span class="dbg-lbl">Questions Shown</span> <span class="dbg-val" id="dbg-q-shown">&mdash;</span></div>
+      </div>
+
+      <div class="dbg-section">Questions Schedule</div>
+      <div class="dbg-card dbg-q-list" id="dbg-q-list">
+        <div class="dbg-q-item" id="dbg-q-empty" style="justify-content:center;color:var(--muted)">No questions yet</div>
+      </div>
+
+      <div class="dbg-error-box" id="dbg-error-box"></div>
+
+      <div class="dbg-actions">
+        <button class="dbg-retry" id="btn-dbg-retry">Retry</button>
+        <span class="dbg-refresh-note">Auto-refreshes every 2s</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

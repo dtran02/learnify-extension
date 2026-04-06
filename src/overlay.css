@@ -1,0 +1,445 @@
+/* ============================================================
+   overlay.css  –  Learnify v1.3.0  (accent: red)
+   No external font imports — safe behind ad blockers
+   ============================================================ */
+
+/* ── CSS variables on :root so ALL injected elements inherit ── */
+:root {
+  --lfy-bg:         rgba(10, 10, 18, 0.96);
+  --lfy-border:     rgba(255,255,255,0.10);
+  --lfy-accent:     #f87171;             /* red — v1.3 */             /* purple — v1.2 visual indicator */
+  --lfy-accent-dim: rgba(248,113,113,0.15);
+  --lfy-red:        #f87171;
+  --lfy-red-dim:    rgba(248,113,113,0.15);
+  --lfy-blue-dim:   rgba(147,197,253,0.15);
+  --lfy-text:       #f0f0f5;
+  --lfy-muted:      rgba(240,240,245,0.45);
+  --lfy-radius:     14px;
+  --lfy-font:       -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --lfy-mono:       'SF Mono', 'Fira Code', 'Consolas', monospace;
+}
+
+/* ── Overlay — fixed on body, not inside player ─────────────── */
+#learnify-overlay {
+  position:        fixed !important;
+  inset:           0 !important;
+  z-index:         2147483647 !important;
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  background:      rgba(0,0,0,0.6);
+  backdrop-filter: blur(3px);
+  font-family:     var(--lfy-font);
+  pointer-events:  all;
+}
+
+#learnify-overlay.hidden { display: none !important; }
+
+#learnify-overlay.lfy-visible {
+  animation: lfy-fadein 0.25s ease both;
+}
+
+@keyframes lfy-fadein {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Card ───────────────────────────────────────────────────── */
+.lfy-card {
+  background:    var(--lfy-bg);
+  border:        1px solid var(--lfy-border);
+  border-radius: var(--lfy-radius);
+  padding:       28px 30px 22px;
+  max-width:     520px;
+  width:         calc(100% - 48px);
+  box-shadow:    0 24px 64px rgba(0,0,0,0.7),
+                 0 0 0 1px rgba(255,255,255,0.04) inset;
+  position:      relative;
+  animation:     lfy-card-in 0.3s cubic-bezier(.22,.68,0,1.2) both;
+}
+
+@keyframes lfy-card-in {
+  from { transform: scale(0.94) translateY(8px); opacity: 0; }
+  to   { transform: scale(1) translateY(0);      opacity: 1; }
+}
+
+.lfy-card.lfy-shake { animation: lfy-shake 0.45s ease; }
+@keyframes lfy-shake {
+  0%,100% { transform: translateX(0); }
+  20%     { transform: translateX(-6px); }
+  40%     { transform: translateX(6px); }
+  60%     { transform: translateX(-4px); }
+  80%     { transform: translateX(4px); }
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+.lfy-header {
+  display:      flex;
+  align-items:  center;
+  gap:          10px;
+  margin-bottom: 18px;
+}
+
+.lfy-badge {
+  display:     flex;
+  align-items: center;
+  gap:         5px;
+  background:  var(--lfy-accent-dim);
+  color:       var(--lfy-accent);
+  border:      1px solid rgba(248,113,113,0.3);
+  border-radius: 20px;
+  padding:     3px 10px 3px 7px;
+  font-size:   11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.lfy-progress-wrap {
+  flex:         1;
+  height:       3px;
+  background:   rgba(255,255,255,0.08);
+  border-radius: 99px;
+  overflow:     hidden;
+}
+
+.lfy-progress-bar {
+  height:     100%;
+  background: var(--lfy-accent);
+  border-radius: 99px;
+  transition: width 0.6s ease;
+  width:      0%;
+}
+
+.lfy-chunk-label {
+  font-size:  11px;
+  color:      var(--lfy-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Question text ──────────────────────────────────────────── */
+.lfy-question-text {
+  color:       var(--lfy-text);
+  font-size:   16px;
+  font-weight: 500;
+  line-height: 1.55;
+  margin:      0 0 20px;
+}
+
+/* ── Options ────────────────────────────────────────────────── */
+.lfy-options {
+  display:        flex;
+  flex-direction: column;
+  gap:            8px;
+  margin-bottom:  14px;
+}
+
+.lfy-option {
+  display:     flex;
+  align-items: center;
+  gap:         10px;
+  width:       100%;
+  padding:     11px 14px;
+  background:  rgba(255,255,255,0.04);
+  border:      1px solid var(--lfy-border);
+  border-radius: 10px;
+  color:       var(--lfy-text);
+  font-family: var(--lfy-font);
+  font-size:   14px;
+  text-align:  left;
+  cursor:      pointer;
+  transition:  background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.lfy-option:hover {
+  background:   rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.2);
+}
+
+.lfy-option.selected {
+  background:   var(--lfy-accent-dim);
+  border-color: var(--lfy-accent);
+  color:        var(--lfy-accent);
+}
+
+.lfy-option.correct {
+  background:   rgba(110,231,183,0.15);
+  border-color: #6ee7b7;
+  color:        #6ee7b7;
+}
+
+.lfy-option.wrong {
+  background:  var(--lfy-red-dim);
+  border-color: var(--lfy-red);
+  color:        var(--lfy-red);
+  animation:    lfy-shake 0.4s ease;
+}
+
+.lfy-opt-letter {
+  font-family: var(--lfy-mono);
+  font-size:   12px;
+  font-weight: 500;
+  width:       22px;
+  height:      22px;
+  display:     flex;
+  align-items: center;
+  justify-content: center;
+  background:  rgba(255,255,255,0.07);
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.lfy-option.selected .lfy-opt-letter { background: rgba(248,113,113,0.25); }
+.lfy-option.correct  .lfy-opt-letter { background: rgba(110,231,183,0.25); }
+.lfy-option.wrong    .lfy-opt-letter { background: rgba(248,113,113,0.25); }
+
+/* True/False side by side */
+.lfy-options:has(.lfy-option--tf) { flex-direction: row; }
+.lfy-option--tf { justify-content: center; font-weight: 600; }
+
+/* ── Short answer (kept in DOM, hidden by default) ──────────── */
+.lfy-input-wrap          { margin-bottom: 14px; }
+.lfy-input-wrap.hidden   { display: none; }
+
+/* ── Feedback ───────────────────────────────────────────────── */
+.lfy-feedback {
+  border-radius: 10px;
+  padding:       12px 14px;
+  margin-bottom: 14px;
+  display:       flex;
+  gap:           10px;
+  align-items:   flex-start;
+}
+
+.lfy-feedback.hidden      { display: none; }
+.lfy-feedback.lfy-correct {
+  background: rgba(110,231,183,0.1);
+  border:     1px solid rgba(110,231,183,0.25);
+}
+.lfy-feedback.lfy-incorrect {
+  background: var(--lfy-red-dim);
+  border:     1px solid rgba(248,113,113,0.25);
+}
+
+.lfy-feedback-icon   { font-size: 16px; font-weight: 700; flex-shrink: 0; line-height: 1; margin-top: 1px; }
+.lfy-correct  .lfy-feedback-icon { color: #6ee7b7; }
+.lfy-incorrect .lfy-feedback-icon { color: var(--lfy-red); }
+
+.lfy-feedback-text   { font-weight: 600; font-size: 13px; color: var(--lfy-text); margin: 0 0 3px; }
+.lfy-explanation     { font-size: 13px; color: var(--lfy-muted); margin: 0; line-height: 1.5; }
+
+/* ── Action buttons ─────────────────────────────────────────── */
+.lfy-actions {
+  display:         flex;
+  gap:             8px;
+  justify-content: flex-end;
+  align-items:     center;
+  margin-top:      4px;
+}
+
+.lfy-btn {
+  padding:     8px 18px;
+  border-radius: 8px;
+  font-family: var(--lfy-font);
+  font-size:   13px;
+  font-weight: 600;
+  cursor:      pointer;
+  border:      none;
+  transition:  background 0.15s, opacity 0.15s, transform 0.1s;
+}
+.lfy-btn:active { transform: scale(0.97); }
+.lfy-btn.hidden { display: none !important; }
+
+.lfy-btn-ghost  { background: transparent; color: var(--lfy-muted); }
+.lfy-btn-ghost:hover { color: var(--lfy-text); }
+
+.lfy-btn-primary          { background: var(--lfy-accent); color: #200000; }
+.lfy-btn-primary:hover    { opacity: 0.88; }
+
+.lfy-btn-rewind {
+  display:     flex;
+  align-items: center;
+  gap:         5px;
+  background:  rgba(255,255,255,0.07);
+  color:       var(--lfy-text);
+  border:      1px solid var(--lfy-border);
+  margin-right: auto;
+}
+.lfy-btn-rewind:hover { background: rgba(255,255,255,0.12); }
+
+/* ══════════════════════════════════════════════════════════════
+   STATUS PANEL  –  fixed bottom-right, always on top
+   ══════════════════════════════════════════════════════════════ */
+#lfy-status-panel {
+  position:   fixed !important;
+  bottom:     24px !important;
+  right:      24px !important;
+  z-index:    2147483647 !important;
+  background: var(--lfy-bg);
+  border:     1px solid var(--lfy-border);
+  border-radius: 12px;
+  padding:    12px 14px;
+  font-family: var(--lfy-font);
+  min-width:  240px;
+  max-width:  290px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.7);
+  animation:  lfy-fadein 0.3s ease both;
+  pointer-events: none;
+}
+
+#lfy-status-panel.lfy-hiding {
+  animation: lfy-fadeout 0.4s ease both;
+}
+
+@keyframes lfy-fadeout {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(8px); }
+}
+
+.lfy-status-header {
+  display:       flex;
+  align-items:   center;
+  gap:           7px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--lfy-border);
+}
+
+.lfy-status-logo {
+  font-size:   13px;
+  font-weight: 700;
+  color:       var(--lfy-accent);
+}
+
+.lfy-status-version {
+  font-size:  10px;
+  color:      var(--lfy-muted);
+  margin-left: auto;
+  font-family: var(--lfy-mono);
+}
+
+.lfy-status-rows   { display: flex; flex-direction: column; gap: 7px; }
+
+.lfy-status-row {
+  display:     flex;
+  align-items: center;
+  gap:         9px;
+  font-size:   12px;
+  color:       rgba(240,240,245,0.45);
+  transition:  color 0.2s;
+}
+
+.lfy-status-row.lfy-s-active { color: var(--lfy-text); }
+.lfy-status-row.lfy-s-done   { color: rgba(110,231,183,0.9); }
+.lfy-status-row.lfy-s-error  { color: var(--lfy-red); }
+
+.lfy-status-icon {
+  width:       18px;
+  height:      18px;
+  border-radius: 50%;
+  display:     flex;
+  align-items: center;
+  justify-content: center;
+  font-size:   10px;
+  flex-shrink: 0;
+  background:  rgba(255,255,255,0.05);
+  border:      1px solid rgba(255,255,255,0.08);
+  transition:  background 0.2s, border-color 0.2s;
+}
+
+.lfy-status-row.lfy-s-active .lfy-status-icon {
+  background:   var(--lfy-blue-dim);
+  border-color: rgba(147,197,253,0.4);
+}
+.lfy-status-row.lfy-s-done .lfy-status-icon {
+  background:   rgba(110,231,183,0.15);
+  border-color: rgba(110,231,183,0.4);
+}
+.lfy-status-row.lfy-s-error .lfy-status-icon {
+  background:   var(--lfy-red-dim);
+  border-color: rgba(248,113,113,0.4);
+}
+
+.lfy-spin {
+  display:   inline-block;
+  animation: lfy-spinner 0.8s linear infinite;
+}
+@keyframes lfy-spinner {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.lfy-status-label      { flex: 1; line-height: 1.3; }
+.lfy-status-label-main { font-size: 12px; }
+.lfy-status-sub        { font-size: 10px; color: var(--lfy-muted); margin-top: 1px; }
+
+/* AI progress bar */
+.lfy-ai-progress-wrap {
+  margin-top:    8px;
+  padding-top:   8px;
+  border-top:    1px solid var(--lfy-border);
+}
+.lfy-ai-progress-label {
+  font-size:  11px;
+  color:      var(--lfy-muted);
+  margin-bottom: 5px;
+  display:    flex;
+  justify-content: space-between;
+}
+.lfy-ai-bar-track {
+  height:       3px;
+  background:   rgba(255,255,255,0.07);
+  border-radius: 99px;
+  overflow:     hidden;
+}
+.lfy-ai-bar-fill {
+  height:     100%;
+  background: var(--lfy-accent);
+  border-radius: 99px;
+  transition: width 0.5s ease;
+  width:      0%;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TOAST  –  fixed, max z-index, no font import dependency
+   ══════════════════════════════════════════════════════════════ */
+#lfy-toast {
+  position:   fixed !important;
+  bottom:     80px !important;
+  right:      24px !important;
+  z-index:    2147483647 !important;
+  background: var(--lfy-bg);
+  border:     1px solid var(--lfy-border);
+  color:      var(--lfy-text);
+  font-family: var(--lfy-font);
+  font-size:  13px;
+  line-height: 1.4;
+  padding:    10px 16px;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.7);
+  pointer-events: none;
+  animation:  lfy-fadein 0.3s ease both;
+  max-width:  300px;
+}
+
+#lfy-toast.lfy-toast-success { border-color: rgba(110,231,183,0.5); }
+#lfy-toast.lfy-toast-error   { border-color: rgba(248,113,113,0.5); color: #fca5a5; }
+#lfy-toast.lfy-toast-info    { border-color: rgba(251,146,60,0.4); }
+
+/* ── Feedback meta row (timestamp + summary) ─────────────── */
+.lfy-meta-row {
+  display:        flex;
+  flex-direction: column;
+  gap:            4px;
+  margin-top:     8px;
+  padding-top:    8px;
+  border-top:     1px solid rgba(255,255,255,0.07);
+}
+.lfy-meta-row.hidden { display: none; }
+
+.lfy-meta-item {
+  font-size:   11px;
+  color:       var(--lfy-muted);
+  line-height: 1.4;
+}
